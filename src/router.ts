@@ -52,15 +52,50 @@ export function safeBack(fallback: Route) {
   location.replace(routeHref(fallback))
 }
 
+/** How one kind of hash is recognised: the pattern, and how its match becomes a route. */
+type RouteRule = {
+  pattern: RegExp
+  // Only called on a match, so the capture groups the pattern always has are safe to `!`
+  toRoute: (match: RegExpExecArray) => Route
+}
+
+/** Same rule as the Id schema in schema.ts. */
+const idPattern = '[A-Za-z0-9_-]+'
+
+/**
+ * All hashes the app understands. The first rule whose pattern matches wins, so order
+ * matters once two patterns could match the same hash. Every pattern is anchored with
+ * ^ and $, so an extra segment never counts as a match.
+ */
+const routeRules: RouteRule[] = [
+  {
+    pattern: new RegExp(`^#/card/(${idPattern})(/show)?$`),
+    toRoute: (match) => {
+      return { name: 'card', cardId: match[1]!, show: match[2] !== undefined }
+    },
+  },
+  {
+    pattern: new RegExp(`^#/editor/set(?:/(${idPattern}))?$`),
+    toRoute: (match) => {
+      const setId = match[1] ?? null
+      return { name: 'set-editor', setId }
+    },
+  },
+  {
+    pattern: new RegExp('^#/settings$'),
+    toRoute: () => {
+      return { name: 'settings' }
+    },
+  },
+]
+
 export function parseHash(hash: string): Route {
-  const cardMatch = /^#\/card\/([A-Za-z0-9_-]+)(\/show)?$/.exec(hash)
-  const setEditorMatch = /^#\/editor\/set(?:\/([A-Za-z0-9_-]+))?$/.exec(hash)
-  if (cardMatch) return { name: 'card', cardId: cardMatch[1]!, show: cardMatch[2] !== undefined }
-  if (setEditorMatch) {
-    const setId = setEditorMatch[1] ?? null
-    return { name: 'set-editor', setId }
+  for (const rule of routeRules) {
+    const match = rule.pattern.exec(hash)
+    if (match) {
+      return rule.toRoute(match)
+    }
   }
-  if (hash === '#/settings') return { name: 'settings' }
   // Unknown or empty hashes fall back to the list instead of showing an error
   return { name: 'list' }
 }
