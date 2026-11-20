@@ -15,6 +15,11 @@ describe('routeHref', () => {
     expect(routeHref({ name: 'set-editor', setId: 'abc' })).toBe('#/editor/set/abc')
     expect(routeHref({ name: 'set-editor', setId: null })).toBe('#/editor/set')
   })
+
+  it('puts the set into the URL of a new card', () => {
+    expect(routeHref({ name: 'card-editor', cardId: 'abc' })).toBe('#/editor/card/abc')
+    expect(routeHref({ name: 'new-card', setId: 'oepnv' })).toBe('#/editor/card/new/oepnv')
+  })
 })
 
 describe('parseHash', () => {
@@ -60,6 +65,27 @@ describe('parseHash', () => {
   })
 })
 
+describe('parseHash for the card editor', () => {
+  it('reads the routes for editing and for a new card', () => {
+    expect(parseHash('#/editor/card/abc')).toEqual({ name: 'card-editor', cardId: 'abc' })
+    expect(parseHash('#/editor/card/new/oepnv')).toEqual({ name: 'new-card', setId: 'oepnv' })
+  })
+
+  // "new" only means a new card when a set ID follows; on its own it is a card ID
+  it('treats "new" without a set as an ordinary card ID', () => {
+    expect(parseHash('#/editor/card/new')).toEqual({ name: 'card-editor', cardId: 'new' })
+  })
+
+  it('falls back to the list for malformed card editor hashes', () => {
+    expect(parseHash('#/editor/card')).toEqual({ name: 'list' })
+    expect(parseHash('#/editor/card/')).toEqual({ name: 'list' })
+    expect(parseHash('#/editor/card/new/')).toEqual({ name: 'list' })
+    expect(parseHash('#/editor/card/a b')).toEqual({ name: 'list' })
+    expect(parseHash('#/editor/card/abc/extra')).toEqual({ name: 'list' })
+    expect(parseHash('#/editor/card/new/oepnv/extra')).toEqual({ name: 'list' })
+  })
+})
+
 describe('routeHref and parseHash', () => {
   it('turn every route into a URL and back without changes', () => {
     const routes: Route[] = [
@@ -69,6 +95,9 @@ describe('routeHref and parseHash', () => {
       { name: 'settings' },
       { name: 'set-editor', setId: 'abc' },
       { name: 'set-editor', setId: null },
+      { name: 'card-editor', cardId: 'abc' },
+      { name: 'card-editor', cardId: 'new' },
+      { name: 'new-card', setId: 'oepnv' },
     ]
     for (const route of routes) {
       expect(parseHash(routeHref(route))).toEqual(route)

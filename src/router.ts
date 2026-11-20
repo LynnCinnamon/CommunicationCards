@@ -13,6 +13,8 @@ export type Route =
   | { name: 'card'; cardId: string; show: boolean }
   | { name: 'settings' }
   | { name: 'set-editor'; setId: string | null }
+  | { name: 'card-editor'; cardId: string }
+  | { name: 'new-card'; setId: string }
 
 /** URL for a route, for use in `href`. IDs only contain URL-safe characters, so no encoding is needed. */
 export function routeHref(route: Route): string {
@@ -25,6 +27,10 @@ export function routeHref(route: Route): string {
       return '#/settings'
     case 'set-editor':
       return `#/editor/set${route.setId !== null ? `/${route.setId}` : ''}`
+    case 'card-editor':
+      return `#/editor/card/${route.cardId}`
+    case 'new-card':
+      return `#/editor/card/new/${route.setId}`
   }
 }
 
@@ -79,6 +85,18 @@ const routeRules: RouteRule[] = [
     toRoute: (match) => {
       const setId = match[1] ?? null
       return { name: 'set-editor', setId }
+    },
+  },
+  {
+    pattern: new RegExp(`^#/editor/card/new/(${idPattern})$`),
+    toRoute: (match) => {
+      return { name: 'new-card', setId: match[1]! }
+    },
+  },
+  {
+    pattern: new RegExp(`^#/editor/card/(${idPattern})$`),
+    toRoute: (match) => {
+      return { name: 'card-editor', cardId: match[1]! }
     },
   },
   {
