@@ -1,5 +1,6 @@
 import type { Doc } from '../model/schema.ts'
-import { markedNavigation, routeHref } from '../router.ts'
+import { routeHref } from '../router.ts'
+import { MarkedLink } from './MarkedLink.tsx'
 import { TemplateText } from './TemplateText.tsx'
 
 /** Lists all sets with their cards. Tapping a card opens it. */
@@ -20,7 +21,7 @@ export function CardListView({
   return (
     <main>
       <h1>Communication Cards</h1>
-      <a href={routeHref({ name: 'settings' })}>⚙️ Einstellungen</a>
+      <MarkedLink route={{ name: 'settings' }}>⚙️ Einstellungen</MarkedLink>
       <div class="set-tabs">
         {doc.sets.map((set) => {
           return (
@@ -34,32 +35,21 @@ export function CardListView({
             </button>
           )
         })}
-        <a
-          href={routeHref({ name: 'set-editor', setId: null })}
+        <MarkedLink
+          route={{ name: 'set-editor', setId: null }}
           aria-label="Neues Set"
           class="set-tab"
-          onClick={(e) => {
-            e.preventDefault()
-            markedNavigation({ name: 'set-editor', setId: null })
-          }}
         >
           +
-        </a>
+        </MarkedLink>
       </div>
       {cardSet && (
         <section key={cardSet.id}>
           <div class="set-heading">
             <h2>{cardSet.name}</h2>
-            <a
-              class="edit-link"
-              href={routeHref({ name: 'set-editor', setId: cardSet.id })}
-              onClick={(e) => {
-                e.preventDefault()
-                markedNavigation({ name: 'set-editor', setId: cardSet.id })
-              }}
-            >
+            <MarkedLink class="edit-link" route={{ name: 'set-editor', setId: cardSet.id }}>
               Bearbeiten
-            </a>
+            </MarkedLink>
           </div>
           <ul class="card-list">
             {cardSet.cardIds.map((cardId) => {

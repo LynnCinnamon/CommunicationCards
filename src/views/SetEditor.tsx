@@ -10,8 +10,9 @@ import {
 } from '../model/editorHelper.ts'
 import { generateUniqueId } from '../model/idHelper.ts'
 import type { Card, CardSet, Doc, List } from '../model/schema.ts'
-import { routeHref, safeBack } from '../router.ts'
+import { safeBack } from '../router.ts'
 import { ConfirmationButton } from './ConfirmationButton.tsx'
+import { MarkedLink } from './MarkedLink.tsx'
 import { TemplateText } from './TemplateText.tsx'
 
 /** Edits one set, or creates a new one when there is no set ID. Changes are only stored via onSave. */
@@ -79,7 +80,7 @@ export function SetEditor({
         // An old link or a deleted set: offer a way out instead of an empty screen
         <>
           <p>Dieses Set gibt es nicht (mehr).</p>
-          <a href={routeHref({ name: 'list' })}>Zur Kartenliste</a>
+          <MarkedLink route={{ name: 'list' }}>Zur Kartenliste</MarkedLink>
         </>
       )}
     </main>

@@ -3,12 +3,13 @@ import { useEffect, useId, useState } from 'preact/hooks'
 import { formatDateTime } from '../model/dateTimeField.ts'
 import { initialNumber } from '../model/numberField.ts'
 import type { Card, Doc, Field, List } from '../model/schema.ts'
-import { markedNavigation, routeHref, safeBack } from '../router.ts'
+import { safeBack } from '../router.ts'
 import { ChoiceButtons } from './fields/ChoiceButtons.tsx'
 import { ChoicePicker } from './fields/ChoicePicker.tsx'
 import { DateTimePicker } from './fields/DateTimePicker.tsx'
 import { NumberStepper } from './fields/NumberStepper.tsx'
 import { TextInput } from './fields/TextInput.tsx'
+import { MarkedLink } from './MarkedLink.tsx'
 import { fieldName, TemplateText } from './TemplateText.tsx'
 
 /** Number fields hold their number, choice fields the ID of the selected list value.
@@ -40,7 +41,7 @@ export function CardView({ doc, cardId, show }: Props) {
         // An old link or a deleted card: offer a way out instead of an empty screen
         <>
           <p>Diese Karte gibt es nicht (mehr).</p>
-          <a href={routeHref({ name: 'list' })}>Zur Kartenliste</a>
+          <MarkedLink route={{ name: 'list' }}>Zur Kartenliste</MarkedLink>
         </>
       )}
     </main>
@@ -100,11 +101,6 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
     )
   }
 
-  const markNavigation = (e: MouseEvent) => {
-    e.preventDefault()
-    markedNavigation({ name: 'card', cardId: card.id, show: true })
-  }
-
   return (
     <>
       <p class="card-text">
@@ -128,13 +124,9 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
           />
         </fieldset>
       ))}
-      <a
-        class="show-link"
-        href={routeHref({ name: 'card', cardId: card.id, show: true })}
-        onClick={markNavigation}
-      >
+      <MarkedLink class="show-link" route={{ name: 'card', cardId: card.id, show: true }}>
         Zeigen
-      </a>
+      </MarkedLink>
       {show && (
         <div class="card-overlay">
           <button type="button" class="back-button" onClick={() => history.back()}>
