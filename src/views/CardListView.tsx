@@ -64,6 +64,9 @@ export function CardListView({
                 </li>
               )
             })}
+            <li>
+              <MarkedLink route={{ name: 'new-card', setId: cardSet.id }}>+ Karte</MarkedLink>
+            </li>
           </ul>
         </section>
       )}

@@ -97,6 +97,7 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
   const displayValues = fillDisplayValues(card.template.fields, values, lists)
   return (
     <>
+      <MarkedLink route={{ name: 'card-editor', cardId: card.id }}>Bearbeiten</MarkedLink>
       <p class="card-text">
         <TemplateText
           template={card.template}

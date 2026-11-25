@@ -3,6 +3,7 @@ import { exampleDoc } from './model/fixtures.ts'
 import type { Doc } from './model/schema.ts'
 import { useRoute } from './router.ts'
 import { loadDoc, saveDoc } from './storage/docStore.ts'
+import { CardEditor } from './views/CardEditor.tsx'
 import { CardListView } from './views/CardListView.tsx'
 import { CardView } from './views/CardView.tsx'
 import { InvalidDataView } from './views/InvalidDataView.tsx'
@@ -102,6 +103,9 @@ export function App() {
         }
         case 'set-editor':
           return <SetEditor doc={state.doc} setId={route.setId} onSave={updateDoc} />
+        case 'card-editor':
+        case 'new-card':
+          return <CardEditor doc={state.doc} route={route} onSave={updateDoc}></CardEditor>
       }
   }
 }
