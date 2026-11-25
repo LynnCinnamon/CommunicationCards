@@ -48,6 +48,18 @@ export function parseTemplate(text: string): Segment[] {
   return segments
 }
 
+/**
+ * Turns segments back into template text, the reverse of parseTemplate.
+ * Braces in literal text are doubled so they stay literal when parsed again.
+ */
+export function serializeTemplate(segments: Segment[]): string {
+  return segments
+    .map((s) =>
+      s.kind === 'text' ? s.value.replaceAll('{', '{{').replaceAll('}', '}}') : `{${s.fieldId}}`,
+    )
+    .join('')
+}
+
 /** Renders a template with the given field values, e.g. { n: "3" } → "Noch 3 Haltestellen?". */
 export function fillTemplate(text: string, values: Record<string, string>): string {
   return parseTemplate(text)
