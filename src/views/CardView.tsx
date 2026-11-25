@@ -30,7 +30,7 @@ export function CardView({ doc, cardId, show }: Props) {
   return (
     <main>
       {/* Same as the phone's back button, so the list doesn't end up in the history twice */}
-      <button type="button" class="back-button" onClick={() => history.back()}>
+      <button type="button" class="back-button" onClick={() => safeBack({ name: 'list' })}>
         ← Zurück
       </button>
 
@@ -123,7 +123,11 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
       </MarkedLink>
       {show && (
         <div class="card-overlay">
-          <button type="button" class="back-button" onClick={() => history.back()}>
+          <button
+            type="button"
+            class="back-button"
+            onClick={() => safeBack({ name: 'card', cardId: card.id, show: false })}
+          >
             ← Zurück
           </button>
           <p class="card-overlay-text">

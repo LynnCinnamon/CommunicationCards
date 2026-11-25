@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import type { Doc } from '../model/schema.ts'
+import { safeBack } from '../router.ts'
 import { getDateString } from '../storage/dateFuncs.ts'
 import { downloadJson } from '../storage/downloadJson.ts'
 import { ConfirmationButton } from './ConfirmationButton.tsx'
@@ -34,7 +35,7 @@ export function SettingsView({
 
   return (
     <main>
-      <button type="button" class="back-button" onClick={() => history.back()}>
+      <button type="button" class="back-button" onClick={() => safeBack({ name: 'list' })}>
         ← Zurück
       </button>
       <h1>Einstellungen</h1>

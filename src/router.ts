@@ -35,24 +35,41 @@ export function routeHref(route: Route): string {
 }
 
 /**
- * Navigates to the route and marks the new history entry, which says: the entry before
- * this one is a screen of this app. safeBack relies on that mark.
- * For screens that are left again by code (overlay closing, editor saving), not for plain links.
+ * How many entries directly behind the current one are screens of this app, as counted by
+ * markedNavigation. Unmarked entries (a direct link, a new tab, a plain link) count as 0.
  */
-export function markedNavigation(route: Route) {
-  location.hash = routeHref(route)
-  // Replaces the state of the entry the hash change just created; the mark lives only there
-  history.replaceState({ fromApp: true }, '')
+const currentDepth = () => {
+  let depth = 0
+  if (typeof history.state?.depth === 'number') {
+    depth = history.state.depth
+  }
+  return depth
 }
 
 /**
- * Leaves the current screen. With the mark from markedNavigation it goes back, so the
- * screen doesn't stay in the history. Without it (reload or a direct link) going back
- * could leave the app, so it replaces the current entry with the fallback route instead.
+ * Navigates to the route and marks the new history entry with its depth: one more than the
+ * current entry's, so it says how many app screens lie directly behind it. safeBack relies
+ * on that count. The mark survives reloads, since the browser keeps each entry's state.
+ * For screens that are left again by code (overlay closing, editor saving), not for plain links.
  */
-export function safeBack(fallback: Route) {
-  if (history.state?.fromApp) {
-    history.back()
+export function markedNavigation(route: Route) {
+  const depth = currentDepth()
+  location.hash = routeHref(route)
+  // Replaces the state of the entry the hash change just created; the mark lives only there
+  history.replaceState({ depth: depth + 1 }, '')
+}
+
+/**
+ * Leaves the current screen by going back `depth` entries, e.g. 2 to skip a deleted card's
+ * screen as well, so the left screens don't stay in the history. That only happens when the
+ * depth mark from markedNavigation shows at least that many app screens behind; otherwise
+ * (a direct link, a new tab) going back could leave the app, so it replaces the current
+ * entry with the fallback route instead.
+ */
+export function safeBack(fallback: Route, depth: number = 1) {
+  const historyDepth = currentDepth()
+  if (historyDepth >= depth && depth > 0) {
+    history.go(-depth)
     return
   }
   location.replace(routeHref(fallback))

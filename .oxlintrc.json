@@ -16,7 +16,20 @@
     // React Compiler rules: they assume React's concurrent rendering, where a render can be
     // thrown away. Preact renders synchronously, so writing a ref during render is safe there.
     "react/refs": "off",
-    "react/immutability": "off"
+    "react/immutability": "off",
+    // Screens are left only through safeBack, which knows when going back would leave the app
+    "no-restricted-properties": [
+      "error",
+      { "object": "history", "property": "back", "message": "Use safeBack from router.ts." },
+      { "object": "history", "property": "go", "message": "Use safeBack from router.ts." }
+    ]
   },
+  "overrides": [
+    {
+      // The one place that implements going back
+      "files": ["src/router.ts"],
+      "rules": { "no-restricted-properties": "off" }
+    }
+  ],
   "ignorePatterns": ["dist"]
 }
