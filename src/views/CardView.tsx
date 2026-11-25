@@ -1,6 +1,11 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useId, useState } from 'preact/hooks'
-import { formatDateTime } from '../model/dateTimeField.ts'
+import {
+  fillDisplayValues,
+  initialValues,
+  selectedChoice,
+  type FieldValue,
+} from '../model/fieldValues.ts'
 import { initialNumber } from '../model/numberField.ts'
 import type { Card, Doc, Field, List } from '../model/schema.ts'
 import { safeBack } from '../router.ts'
@@ -11,11 +16,6 @@ import { NumberStepper } from './fields/NumberStepper.tsx'
 import { TextInput } from './fields/TextInput.tsx'
 import { MarkedLink } from './MarkedLink.tsx'
 import { fieldName, TemplateText } from './TemplateText.tsx'
-
-/** Number fields hold their number, choice fields the ID of the selected list value.
- * Text and datetime fields hold their string, which may be empty.
- */
-type FieldValue = number | string
 
 type Props = {
   doc: Doc
@@ -70,12 +70,6 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
     setValues((old) => ({ ...old, [fieldId]: value }))
   }
 
-  const displayValues: Record<string, string> = {}
-  for (const field of card.template.fields) {
-    const text = displayValue(field, values[field.id], lists)
-    if (text !== undefined) displayValues[field.id] = text
-  }
-
   // Fields in the sentence are tappable, a shortcut to their input below.
   // Choice fields can't use a label: below are several buttons rather than one input,
   // and a label would only focus a select without opening it. So they get their own select.
@@ -100,7 +94,7 @@ function CardForm({ card, lists, show }: { card: Card; lists: List[]; show: bool
       </ChoicePicker>
     )
   }
-
+  const displayValues = fillDisplayValues(card.template.fields, values, lists)
   return (
     <>
       <p class="card-text">
@@ -189,44 +183,5 @@ function FieldInput({ inputId, field, value, lists, onChange }: FieldInputProps)
       )
     default:
       return <p class="hint">Dieser Feldtyp kommt später.</p>
-  }
-}
-
-/**
- * Number fields start at their initial number. Choice fields start empty, so the user can't
- * show a value they never chose.
- * Text and datetime fields start empty.
- */
-function initialValues(card: Card): Record<string, FieldValue> {
-  const values: Record<string, FieldValue> = {}
-  for (const field of card.template.fields) {
-    if (field.type === 'number') values[field.id] = initialNumber(field)
-  }
-  return values
-}
-
-/** The selected list value's ID; number values can't belong to a choice field. */
-function selectedChoice(value: FieldValue | undefined): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
-/** How a field's value appears in the sentence, or undefined while the field is unfilled. */
-function displayValue(
-  field: Field,
-  value: FieldValue | undefined,
-  lists: List[],
-): string | undefined {
-  if (value === undefined) return undefined
-  switch (field.type) {
-    case 'choice':
-      return lists.find((l) => l.id === field.listId)?.values.find((v) => v.id === value)?.label
-    case 'text': {
-      const text = typeof value === 'string' ? value.trim() : ''
-      return text === '' ? undefined : text
-    }
-    case 'datetime':
-      return typeof value === 'string' ? formatDateTime(value, field.mode) : undefined
-    default:
-      return String(value)
   }
 }
