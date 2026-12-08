@@ -438,6 +438,19 @@ a.card-button {
   color: var(--text-muted);
 }
 
+/*
+ * A field's chip as a block between the text inputs. Grid items stretch to the full width,
+ * so justify-self keeps it as wide as its name. Font size and padding match .field-input
+ * (1.5rem × 1.4 line-height + 2 × 0.7rem = 3.5rem), so it lines up with the inputs.
+ * Comes after .placeholder on purpose: same specificity, so these win.
+ */
+.editor-chip {
+  justify-self: start;
+  font-size: 1.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.75rem;
+}
+
 /* Laid out like the card buttons in the list, so a set's cards look the same while editing */
 .card-check {
   display: flex;

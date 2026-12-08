@@ -13,7 +13,7 @@ import { parseTemplate, serializeTemplate, type Segment } from '../model/templat
 import { safeBack, type Route } from '../router.ts'
 import { ConfirmationButton } from './ConfirmationButton.tsx'
 import { MarkedLink } from './MarkedLink.tsx'
-import { TemplateText } from './TemplateText.tsx'
+import { fieldName, TemplateText } from './TemplateText.tsx'
 
 type EditorRoute = Extract<Route, { name: 'card-editor' | 'new-card' }>
 
@@ -181,6 +181,12 @@ function CardDraft({ card, lists, saveDraft, deleteCard }: DraftProps) {
         setSaving(false)
       })
   }
+
+  const getSafeSegmentName = (id: string) => {
+    const field = card.template.fields.find((f) => f.id === id)
+    return field ? fieldName(field, lists) : id
+  }
+
   return (
     <>
       <p class="card-text">
@@ -195,18 +201,24 @@ function CardDraft({ card, lists, saveDraft, deleteCard }: DraftProps) {
         {segments.map((segment, idx) => {
           if (segment.kind === 'text') {
             return (
-              <label key={idx} class="editor-field">
-                <span class="editor-field-label">Text</span>
+              <div key={idx} class="editor-field">
                 <input
                   type="text"
+                  aria-label={'Text'}
+                  aria-describedby="template-text-problems"
+                  aria-invalid={problems.templateText.length > 0}
                   class="field-input"
                   onInput={(e) => templateTextChange(idx, e.currentTarget.value)}
                   value={segment.value}
                 ></input>
-              </label>
+              </div>
             )
           }
-          return <span key={idx}>Nicht implementiertes Field</span>
+          return (
+            <div key={idx} class="editor-field">
+              <span class="placeholder editor-chip">{getSafeSegmentName(segment.fieldId)}</span>
+            </div>
+          )
         })}
         <div id="template-text-problems" role="status" class="error-message">
           {problems.templateText.map((problem) => {
